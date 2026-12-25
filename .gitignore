@@ -1,0 +1,10 @@
+node_modules/
+jarvis_src/
+.env
+*.keystore
+*.jks
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+.DS_Store

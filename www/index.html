@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' https: http: ws: wss:;" />
+  <title>J.A.R.V.I.S. — Just A Rather Very Intelligent System</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/hud.css" />
+  <link rel="stylesheet" href="styles/views.css" />
+  <link rel="stylesheet" href="styles/mobile.css" />
+</head>
+<body data-accent="cyan">
+  <!-- Ambient Holographic Background -->
+  <div id="hud-backdrop"></div>
+  <div class="hud-grid-layer"></div>
+  <div class="hud-scanline"></div>
+  <canvas id="data-stream-canvas" class="data-stream-canvas"></canvas>
+
+  <!-- Cinematic Startup Sequence -->
+  <div id="startup-overlay" aria-live="polite">
+    <div class="startup-core-ring">
+      <div class="startup-ring r1"></div>
+      <div class="startup-ring r2"></div>
+      <div class="startup-ring r3"></div>
+      <div class="startup-core-dot"></div>
+    </div>
+    <div class="startup-title">J.A.R.V.I.S.</div>
+    <div class="startup-sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+    <div class="startup-log" id="startup-log"></div>
+    <div class="startup-progress"><div class="startup-progress-bar" id="startup-progress-bar"></div></div>
+    <button class="btn-hud sm" id="btn-skip-startup">Skip Sequence</button>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell">
+    <!-- Top Header Bar -->
+    <header id="topbar">
+      <div class="brand-block">
+        <div class="brand-emblem"></div>
+        <div>
+          <div class="brand-title">J.A.R.V.I.S.</div>
+          <div class="brand-subtitle">Just A Rather Very Intelligent System</div>
+        </div>
+      </div>
+
+      <nav id="main-nav" aria-label="Primary subsystems">
+        <button class="nav-btn active" data-view="core">MAIN CORE</button>
+        <button class="nav-btn" data-view="chat">AI CHAT</button>
+        <button class="nav-btn" data-view="monitor">SYSTEM MONITOR</button>
+        <button class="nav-btn" data-view="commands">COMMAND CENTRE</button>
+        <button class="nav-btn" data-view="memory">MEMORY</button>
+        <button class="nav-btn" data-view="vision">VISION</button>
+        <button class="nav-btn" data-view="internet">INTERNET</button>
+        <button class="nav-btn" data-view="settings">SETTINGS</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="system-badge" id="system-online-badge">
+          <span class="dot"></span>
+          <span id="system-online-text">SYSTEM ONLINE</span>
+        </div>
+        <div class="win-controls">
+          <button class="win-btn" id="btn-win-min" title="Minimize">─</button>
+          <button class="win-btn" id="btn-win-max" title="Maximize">□</button>
+          <button class="win-btn close" id="btn-win-close" title="Close">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Viewport (8 Screens) -->
+    <main id="viewport">
+      <!-- 1. MAIN CORE -->
+      <section class="view-screen active" id="view-core"></section>
+
+      <!-- 2. AI CHAT -->
+      <section class="view-screen" id="view-chat"></section>
+
+      <!-- 3. SYSTEM MONITOR -->
+      <section class="view-screen" id="view-monitor"></section>
+
+      <!-- 4. COMMAND CENTRE & HELMET BRIDGE -->
+      <section class="view-screen" id="view-commands"></section>
+
+      <!-- 5. MEMORY -->
+      <section class="view-screen" id="view-memory"></section>
+
+      <!-- 6. VISION -->
+      <section class="view-screen" id="view-vision"></section>
+
+      <!-- 7. INTERNET -->
+      <section class="view-screen" id="view-internet"></section>
+
+      <!-- 8. SETTINGS -->
+      <section class="view-screen" id="view-settings"></section>
+    </main>
+
+    <!-- Persistent Bottom Command Dock -->
+    <footer id="command-dock">
+      <button id="btn-mic" title="Activate voice input (Ctrl+Shift+M)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="22"></line>
+          <line x1="8" y1="22" x2="16" y2="22"></line>
+        </svg>
+      </button>
+
+      <div class="dock-status">
+        <div class="wake-indicator" id="wake-indicator">
+          <span class="dot"></span>
+          <span id="wake-label">WAKE STANDBY</span>
+        </div>
+        <div class="dock-state-label" id="dock-state-label">IDLE</div>
+      </div>
+
+      <div class="dock-input-wrap">
+        <input id="dock-input" type="text" placeholder='Issue command or speak "Hey JARVIS"...' autocomplete="off" />
+        <button class="dock-toggle-btn" id="btn-toggle-search" title="Attach live internet search context">
+          <span>◎</span><span>WEB</span>
+        </button>
+      </div>
+
+      <button class="btn-hud danger hidden" id="btn-stop-speak" title="Stop speaking / abort">HALT</button>
+      <button class="btn-hud primary" id="btn-send">TRANSMIT</button>
+    </footer>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="modal-backdrop" class="hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-title" id="modal-title">AUTHORIZATION REQUIRED</div>
+      <div id="modal-message" class="selectable" style="font-size:14px;color:var(--text-primary);"></div>
+      <div class="modal-actions">
+        <button class="btn-hud" id="modal-cancel">DENY</button>
+        <button class="btn-hud warn" id="modal-confirm">AUTHORIZE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container"></div>
+
+  <script src="js/mobileBridge.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

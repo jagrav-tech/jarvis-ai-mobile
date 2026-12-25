@@ -1,0 +1,130 @@
+/* ==========================================================================
+   J.A.R.V.I.S. Design Tokens — Stark Industries Holographic Palette
+   ========================================================================== */
+
+:root {
+  /* Core Backgrounds */
+  --bg-void: #02060d;
+  --bg-deep: #040b16;
+  --bg-panel: rgba(5, 16, 30, 0.72);
+  --bg-panel-solid: #061324;
+  --bg-panel-hover: rgba(10, 32, 56, 0.82);
+  --bg-input: rgba(3, 12, 24, 0.85);
+
+  /* Primary Holographic Accent (default: Stark Cyan) */
+  --accent: #00e5ff;
+  --accent-rgb: 0, 229, 255;
+  --accent-2: #2997ff;
+  --accent-2-rgb: 41, 151, 255;
+  --accent-bright: #e4fbff;
+
+  /* Semantic Signals */
+  --online: #00f59b;
+  --online-rgb: 0, 245, 155;
+  --warn: #ffab2e;
+  --warn-rgb: 255, 171, 46;
+  --danger: #ff3b5c;
+  --danger-rgb: 255, 59, 92;
+
+  /* Typography Colors */
+  --text-primary: #e8f6ff;
+  --text-secondary: rgba(176, 224, 246, 0.78);
+  --text-muted: rgba(120, 178, 210, 0.56);
+
+  /* Borders & Glows */
+  --border-thin: rgba(var(--accent-rgb), 0.24);
+  --border-mid: rgba(var(--accent-rgb), 0.45);
+  --border-bright: rgba(var(--accent-rgb), 0.82);
+  --glow-sm: 0 0 10px rgba(var(--accent-rgb), 0.25);
+  --glow-md: 0 0 22px rgba(var(--accent-rgb), 0.34), inset 0 0 14px rgba(var(--accent-rgb), 0.08);
+  --glow-lg: 0 0 42px rgba(var(--accent-rgb), 0.42);
+
+  /* Fonts (clean fallbacks if offline) */
+  --font-display: 'Orbitron', 'Eurostile', 'Bank Gothic', 'Segoe UI', sans-serif;
+  --font-ui: 'Rajdhani', 'Bahnschrift', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Share Tech Mono', 'Cascadia Code', 'Consolas', monospace;
+
+  /* Dimensions */
+  --topbar-h: 68px;
+  --dock-h: 78px;
+  --rail-w: 295px;
+  --chamfer: 14px;
+}
+
+/* Alternate Mark VII Amber Theme */
+[data-accent='amber'] {
+  --accent: #ffaa2b;
+  --accent-rgb: 255, 170, 43;
+  --accent-2: #ff6b1a;
+  --accent-2-rgb: 255, 107, 26;
+  --accent-bright: #fff4df;
+}
+
+/* Alternate Stealth Ice Theme */
+[data-accent='ice'] {
+  --accent: #8be9ff;
+  --accent-rgb: 139, 233, 255;
+  --accent-2: #6fa8ff;
+  --accent-2-rgb: 111, 168, 255;
+  --accent-bright: #ffffff;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+input, textarea, select, pre, code, .selectable {
+  user-select: text;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(var(--accent-rgb), 0.03);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-rgb), 0.28);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-rgb), 0.55);
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+.display {
+  font-family: var(--font-display);
+}
