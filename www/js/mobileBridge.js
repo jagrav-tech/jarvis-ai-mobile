@@ -180,7 +180,7 @@
     },
     voice: {
       wakeWord: 'Hey JARVIS',
-      wakeWordEnabled: false,
+      wakeWordEnabled: true,
       autoSpeak: true,
       ttsVoiceName: '',
       ttsRate: 1.0,
@@ -1407,29 +1407,93 @@
     },
     voice: {
       settings: async () => getConfigValue('voice', DEFAULT_CONFIG.voice),
-      capabilities: async () => ({
-        speechRecognition: Boolean(window.SpeechRecognition || window.webkitSpeechRecognition),
-        speechSynthesis: Boolean(window.speechSynthesis),
-        sarvamConfigured: Boolean(currentSecrets.sarvamApiKey),
-      }),
+      capabilities: async () => {
+        const hasSR = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+        const activeStt = currentSecrets.geminiApiKey
+          ? 'gemini'
+          : currentSecrets.groqApiKey
+            ? 'groq'
+            : currentSecrets.openaiApiKey
+              ? 'openai'
+              : currentSecrets.sarvamApiKey
+                ? 'sarvam'
+                : hasSR
+                  ? 'webspeech'
+                  : null;
+        return {
+          sttAvailable: Boolean(activeStt),
+          activeStt,
+          speechRecognition: hasSR,
+          speechSynthesis: Boolean(window.speechSynthesis),
+          sarvamConfigured: Boolean(currentSecrets.sarvamApiKey),
+        };
+      },
       transcribe: async ({ audioBase64, mimeType }) => {
-        const key = currentSecrets.sarvamApiKey;
-        if (!key) throw new Error('Sarvam API key not configured.');
+        const cleanMime = (mimeType || 'audio/webm').split(';')[0];
+        if (currentSecrets.geminiApiKey) {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(currentSecrets.geminiApiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    role: 'user',
+                    parts: [
+                      { text: 'Transcribe the spoken audio accurately. Output ONLY the exact words spoken, nothing else.' },
+                      { inline_data: { mime_type: cleanMime, data: audioBase64 } },
+                    ],
+                  },
+                ],
+              }),
+            }
+          );
+          if (!res.ok) throw new Error(`Gemini STT HTTP ${res.status}`);
+          const data = await res.json();
+          const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+          return { text };
+        }
+
         const bin = atob(audioBase64);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const blob = new Blob([bytes], { type: mimeType || 'audio/webm' });
-        const form = new FormData();
-        form.append('file', blob, 'audio.webm');
-        form.append('model', 'saaras:v3');
-        const res = await fetch('https://api.sarvam.ai/speech-to-text', {
-          method: 'POST',
-          headers: { 'api-subscription-key': key },
-          body: form,
-        });
-        if (!res.ok) throw new Error(`Sarvam HTTP ${res.status}`);
-        const data = await res.json();
-        return { transcript: data.transcript || '' };
+        const blob = new Blob([bytes], { type: cleanMime });
+        const ext = cleanMime.includes('ogg') ? 'ogg' : cleanMime.includes('mp4') ? 'mp4' : 'webm';
+
+        if (currentSecrets.groqApiKey || currentSecrets.openaiApiKey) {
+          const isGroq = Boolean(currentSecrets.groqApiKey);
+          const url = isGroq
+            ? 'https://api.groq.com/openai/v1/audio/transcriptions'
+            : 'https://api.openai.com/v1/audio/transcriptions';
+          const form = new FormData();
+          form.append('file', blob, `audio.${ext}`);
+          form.append('model', isGroq ? 'whisper-large-v3-turbo' : 'whisper-1');
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${isGroq ? currentSecrets.groqApiKey : currentSecrets.openaiApiKey}` },
+            body: form,
+          });
+          if (!res.ok) throw new Error(`Whisper STT HTTP ${res.status}`);
+          const data = await res.json();
+          return { text: data.text || '' };
+        }
+
+        if (currentSecrets.sarvamApiKey) {
+          const form = new FormData();
+          form.append('file', blob, `audio.${ext}`);
+          form.append('model', 'saaras:v3');
+          const res = await fetch('https://api.sarvam.ai/speech-to-text', {
+            method: 'POST',
+            headers: { 'api-subscription-key': currentSecrets.sarvamApiKey },
+            body: form,
+          });
+          if (!res.ok) throw new Error(`Sarvam HTTP ${res.status}`);
+          const data = await res.json();
+          return { text: data.transcript || '' };
+        }
+
+        throw new Error('No speech-to-text API key configured (Gemini, Groq, OpenAI, or Sarvam).');
       },
     },
     helmet: {

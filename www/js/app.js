@@ -151,6 +151,15 @@ class JarvisApp {
     this.visualizer.refreshThemeColors();
     this.visualizer.setReducedMotion(boot.config.ui?.reducedMotion);
     this.audio.updateSettings(boot.config.voice);
+    if (boot.config.voice?.wakeWordEnabled) {
+      this.audio.startWakeWordLoop();
+      // Mobile WebViews may require a user gesture before mic/SpeechRecognition starts
+      const armOnce = () => {
+        if (this.state.config?.voice?.wakeWordEnabled) this.audio.startWakeWordLoop();
+        window.removeEventListener('pointerdown', armOnce);
+      };
+      window.addEventListener('pointerdown', armOnce, { passive: true });
+    }
 
     // Run AI connection probe during startup sequence
     const aiCheck = await window.jarvisAPI.ai.checkConnection();

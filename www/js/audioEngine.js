@@ -49,10 +49,96 @@ export class AudioEngine {
     this.lastError = null;
     this._cancelOnStop = false;
     this._caps = null;
+    this._wakeRec = null;
+    this._wakeRunning = false;
   }
 
   updateSettings(next = {}) {
+    const prevWake = this.settings.wakeWordEnabled;
     this.settings = { ...this.settings, ...next };
+    if (prevWake && !this.settings.wakeWordEnabled) {
+      this.stopWakeWordLoop();
+    } else if (!prevWake && this.settings.wakeWordEnabled && this.listeningMode === 'off') {
+      this.startWakeWordLoop();
+    }
+  }
+
+  startWakeWordLoop() {
+    if (!this.settings.wakeWordEnabled) return false;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || this._wakeRunning) return false;
+    if (this.listeningMode === 'command' || this.listeningMode === 'transcribing') return false;
+
+    try {
+      const rec = new SR();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = 'en-US';
+      this._wakeRec = rec;
+      this._wakeRunning = true;
+
+      rec.onresult = (event) => {
+        if (this.listeningMode !== 'off' && this.listeningMode !== 'wake') return;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          const text = String(res[0]?.transcript || '').trim();
+          if (!text) continue;
+          const wake = matchWakeWordClient(text, this.settings.wakeWord);
+          if (wake.matched) {
+            if (this.isSpeaking && this.settings.interruptOnSpeech) {
+              this.stopSpeaking();
+            }
+            if (res.isFinal) {
+              this.playTone('wake');
+              if (wake.command) {
+                this.onWake?.(wake.command, true);
+              } else {
+                this.stopWakeWordLoop();
+                this.onWake?.('', false);
+                this.startListening();
+              }
+            }
+            break;
+          }
+        }
+      };
+
+      rec.onerror = (ev) => {
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+          this._wakeRunning = false;
+          this._wakeRec = null;
+        }
+      };
+
+      rec.onend = () => {
+        const shouldRestart = this._wakeRunning && this.settings.wakeWordEnabled && this.listeningMode === 'off';
+        this._wakeRec = null;
+        this._wakeRunning = false;
+        if (shouldRestart) {
+          setTimeout(() => this.startWakeWordLoop(), 350);
+        }
+      };
+
+      rec.start();
+      return true;
+    } catch {
+      this._wakeRunning = false;
+      this._wakeRec = null;
+      return false;
+    }
+  }
+
+  stopWakeWordLoop() {
+    this._wakeRunning = false;
+    if (this._wakeRec) {
+      try {
+        this._wakeRec.onend = null;
+        this._wakeRec.stop();
+      } catch {
+        // ignore
+      }
+      this._wakeRec = null;
+    }
   }
 
   async refreshCapabilities() {
@@ -180,20 +266,56 @@ export class AudioEngine {
   }
 
   async startListening() {
-    if (!this.supported) {
-      this.onError?.('Microphone recording API (MediaRecorder) is unavailable in this runtime.');
-      return false;
-    }
-
-    if (this.isSpeaking && this.settings.interruptOnSpeech) {
-      this.stopSpeaking();
-    }
-
+    this.stopWakeWordLoop();
     const caps = await this.refreshCapabilities();
     if (!caps?.sttAvailable) {
       this.onError?.(
-        'Voice transcription needs an OpenAI API key (Whisper) or Google Gemini API key in Settings → Secure API Key Vault. Chromium built-in speech API is disabled in Electron to prevent network errors.'
+        'Voice transcription needs a Gemini, Groq, OpenAI, or Sarvam API key in Settings → API Keys.'
       );
+      return false;
+    }
+
+    // Zero-key Web Speech fallback when no cloud STT key is configured
+    if (caps.activeStt === 'webspeech') {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        this.onError?.('Speech recognition unavailable on this device.');
+        return false;
+      }
+      this.playTone('wake');
+      this.listeningMode = 'command';
+      this.onStatusChange?.({ mode: 'command', active: true, supported: true, sttProvider: 'webspeech', error: null });
+      try {
+        const rec = new SR();
+        rec.continuous = false;
+        rec.interimResults = true;
+        rec.lang = 'en-US';
+        rec.onresult = (ev) => {
+          const last = ev.results[ev.results.length - 1];
+          const text = String(last[0]?.transcript || '').trim();
+          if (text) this.onTranscript?.(text, last.isFinal);
+        };
+        rec.onerror = (ev) => {
+          this.listeningMode = 'off';
+          this.onStatusChange?.({ mode: 'off', active: false, supported: true, error: ev.error });
+          this.onError?.(`Voice recognition error: ${ev.error}`);
+        };
+        rec.onend = () => {
+          this.listeningMode = 'off';
+          this.onStatusChange?.({ mode: 'off', active: false, supported: true, error: null });
+          if (this.settings.wakeWordEnabled) this.startWakeWordLoop();
+        };
+        rec.start();
+        return true;
+      } catch (err) {
+        this.listeningMode = 'off';
+        this.onStatusChange?.({ mode: 'off', active: false, supported: true, error: err.message });
+        return false;
+      }
+    }
+
+    if (!this.supported) {
+      this.onError?.('Microphone recording API (MediaRecorder) is unavailable in this runtime.');
       return false;
     }
 
