@@ -1,44 +1,87 @@
 /* ==========================================================================
-   J.A.R.V.I.S. Mobile Responsive HUD Overrides
-   Adapts the desktop Iron-Man HUD for Android phones & tablets
+   J.A.R.V.I.S. Mobile-First Responsive HUD
+   Makes all 8 screens fit edge-to-edge and scroll smoothly on Android phones
    ========================================================================== */
 
-/* Hide desktop window minimize/maximize/close buttons on mobile */
+/* Hide desktop Electron window controls on mobile */
 .win-controls {
   display: none !important;
 }
 
-/* Safe-area support for modern Android punch-hole / gesture navigation */
-#app-shell {
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
+@media (max-width: 960px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-@media (max-width: 900px) {
+  /* Clean 3-row app shell: Topbar | Scrollable Viewport | Bottom Dock */
+  #app-shell {
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    height: 100vh;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow: hidden !important;
+  }
+
+  /* ---- TOPBAR & SWIPEABLE TAB BAR ---- */
   #topbar {
-    flex-wrap: wrap;
+    flex-wrap: wrap !important;
     height: auto !important;
-    min-height: 54px;
-    padding: 8px 10px !important;
+    min-height: 0 !important;
+    padding: 8px 12px 6px !important;
     gap: 8px !important;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .brand-block {
+    min-width: 0 !important;
+    gap: 8px !important;
+    flex: 1 1 auto;
+  }
+
+  .brand-emblem {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .brand-title {
+    font-size: 15px !important;
+    letter-spacing: 0.18em !important;
   }
 
   .brand-subtitle {
-    display: none;
+    display: none !important;
   }
 
   .topbar-right {
     margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .system-badge {
+    font-size: 9.5px !important;
+    padding: 4px 8px !important;
+    letter-spacing: 0.06em !important;
   }
 
   #main-nav {
     order: 3;
     width: 100%;
-    overflow-x: auto;
+    flex: 0 0 100% !important;
+    justify-content: flex-start !important; /* Prevents left-most tabs from clipping */
+    overflow-x: auto !important;
+    overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding-bottom: 2px;
     gap: 6px !important;
+    padding: 4px 0 2px !important;
   }
 
   #main-nav::-webkit-scrollbar {
@@ -46,53 +89,171 @@
   }
 
   #main-nav .nav-btn {
-    flex: 0 0 auto;
-    padding: 7px 11px !important;
-    font-size: 11px !important;
+    flex: 0 0 auto !important;
+    padding: 7px 12px !important;
+    font-size: 10.5px !important;
+    letter-spacing: 0.06em !important;
     white-space: nowrap;
   }
 
+  /* ---- SCROLLABLE VIEWPORT ---- */
   #viewport {
-    padding: 10px !important;
+    position: relative !important;
+    width: 100% !important;
+    min-height: 0 !important;
     overflow-y: auto !important;
+    overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch;
+    padding: 10px 12px 18px !important;
+    box-sizing: border-box;
+  }
+
+  .view-screen {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    box-sizing: border-box;
   }
 
   .view-screen.active {
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;
-    height: auto !important;
-    min-height: 100%;
   }
 
-  /* Stack multi-column grids cleanly on phones */
-  .core-grid,
-  .chat-layout,
-  .monitor-gauges,
-  .monitor-charts,
-  .monitor-details,
-  .commands-grid,
-  .memory-layout,
-  .vision-grid,
-  .internet-layout,
-  .settings-layout {
-    grid-template-columns: 1fr !important;
+  /* ---- 1. MAIN CORE: Put Holographic Orb First ---- */
+  #view-core.active {
     display: flex !important;
     flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .core-stage {
+    order: -1;
+    padding: 6px 0 10px !important;
+    gap: 8px;
+  }
+
+  .core-canvas-wrap {
+    min-height: 220px !important;
+    height: 240px !important;
   }
 
   #jarvis-core-canvas {
     max-width: 240px !important;
     max-height: 240px !important;
-    margin: 0 auto;
   }
 
-  /* Compact, thumb-friendly bottom command dock */
+  .rail-col {
+    width: 100% !important;
+    overflow: visible !important;
+    min-height: auto !important;
+    gap: 10px !important;
+  }
+
+  /* ---- 2. AI CHAT ---- */
+  #view-chat.active {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .chat-sidebar {
+    max-height: 180px;
+    overflow-y: auto !important;
+  }
+
+  .chat-main,
+  .chat-thread {
+    min-height: 300px;
+    overflow: visible !important;
+  }
+
+  /* ---- 3. SYSTEM MONITOR (2x2 Gauges + Stacked Charts) ---- */
+  #view-monitor.active {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .monitor-gauges {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .monitor-charts,
+  .monitor-details {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* ---- 4-8. COMMANDS, MEMORY, VISION, INTERNET, SETTINGS ---- */
+  #view-commands.active,
+  #view-memory.active,
+  #view-vision.active,
+  #view-internet.active,
+  #view-settings.active,
+  .commands-grid,
+  .memory-grid,
+  .settings-grid,
+  .stack-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .hud-panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    box-sizing: border-box;
+  }
+
+  .panel-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .panel-body {
+    overflow: visible !important;
+    word-break: break-word;
+  }
+
+  .form-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .kv-row {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ---- BOTTOM COMMAND DOCK ---- */
   #command-dock {
+    position: relative !important;
+    height: auto !important;
+    min-height: 56px;
     padding: 8px 10px !important;
     gap: 8px !important;
-    flex-wrap: wrap;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #btn-mic {
+    width: 38px !important;
+    height: 38px !important;
+    flex-shrink: 0;
   }
 
   .dock-status {
@@ -100,22 +261,33 @@
   }
 
   .dock-input-wrap {
-    flex: 1 1 160px;
-    min-width: 0;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
   }
 
   #dock-input {
     font-size: 14px !important;
-    padding: 8px 10px !important;
+    padding: 8px 6px !important;
+    min-width: 0 !important;
+    width: 100% !important;
   }
 
-  #btn-send {
-    padding: 8px 12px !important;
+  .dock-toggle-btn {
+    padding: 5px 8px !important;
+    font-size: 10px !important;
+    flex-shrink: 0;
+  }
+
+  #btn-send,
+  #btn-stop-speak {
+    padding: 9px 12px !important;
     font-size: 11px !important;
+    flex-shrink: 0;
   }
 
-  .form-row {
-    flex-direction: column !important;
-    align-items: stretch !important;
+  /* Modal & Toasts */
+  .modal-card {
+    width: calc(100vw - 28px) !important;
+    max-width: 420px;
   }
 }
