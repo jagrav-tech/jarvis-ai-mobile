@@ -345,7 +345,8 @@
   #view-monitor.active {
     display: flex !important;
     flex-direction: column !important;
-    gap: 12px !important;
+    gap: 10px !important;
+    overflow: visible !important;
   }
 
   .monitor-gauges {
@@ -356,20 +357,41 @@
   }
 
   .gauge-card {
-    padding: 10px !important;
+    padding: 10px 8px !important;
     width: 100% !important;
     min-width: 0 !important;
+    overflow: hidden !important;
   }
 
   .gauge-card canvas {
+    width: 116px !important;
+    height: 116px !important;
     max-width: 100% !important;
+  }
+
+  .gauge-sub {
+    font-size: 10px !important;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .chart-canvas {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 130px !important;
+  }
+
+  .kv-val {
+    max-width: 62%;
+    text-align: right;
+    word-break: break-word;
   }
 
   .monitor-charts,
   .monitor-details {
     display: flex !important;
     flex-direction: column !important;
-    gap: 12px !important;
+    gap: 10px !important;
     width: 100% !important;
   }
 
