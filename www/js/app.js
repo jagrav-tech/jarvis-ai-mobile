@@ -293,8 +293,12 @@ class JarvisApp {
   switchView(viewId) {
     this.state.activeView = viewId;
     document.querySelectorAll('#main-nav .nav-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.view === viewId);
+      const active = b.dataset.view === viewId;
+      b.classList.toggle('active', active);
+      if (active) b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     });
+    const vp = document.getElementById('viewport');
+    if (vp) vp.scrollTop = 0;
     document.querySelectorAll('.view-screen').forEach((s) => {
       s.classList.toggle('active', s.id === `view-${viewId}`);
     });

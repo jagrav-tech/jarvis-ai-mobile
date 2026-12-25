@@ -1,27 +1,66 @@
 /* ==========================================================================
-   J.A.R.V.I.S. Mobile-First Responsive HUD
-   Makes all 8 screens fit edge-to-edge and scroll smoothly on Android phones
+   J.A.R.V.I.S. Mobile-Native Design System
+   Locks the shell to exact mobile viewport width (minmax(0, 1fr)),
+   prevents any horizontal page overflow, and makes all 8 views scroll cleanly.
    ========================================================================== */
 
-/* Hide desktop Electron window controls on mobile */
 .win-controls {
   display: none !important;
 }
 
 @media (max-width: 960px) {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
   html,
   body {
     width: 100%;
     max-width: 100%;
-    overflow: hidden;
+    height: 100%;
+    overflow: hidden !important;
     -webkit-tap-highlight-color: transparent;
+    font-size: 14px;
   }
 
-  /* Clean 3-row app shell: Topbar | Scrollable Viewport | Bottom Dock */
+  /* ---- STARTUP OVERLAY ---- */
+  #startup-overlay {
+    padding: 24px 18px !important;
+    gap: 14px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .startup-core-ring {
+    width: 108px !important;
+    height: 108px !important;
+  }
+  .startup-title {
+    font-size: 22px !important;
+    letter-spacing: 0.24em !important;
+  }
+  .startup-sub {
+    font-size: 10px !important;
+    letter-spacing: 0.12em !important;
+    text-align: center;
+  }
+  .startup-log {
+    width: 100% !important;
+    max-width: 340px !important;
+    font-size: 11px !important;
+  }
+  .startup-progress {
+    width: 100% !important;
+    max-width: 280px !important;
+  }
+
+  /* ---- 3-ROW MOBILE APP SHELL (CRITICAL: minmax(0, 1fr) column!) ---- */
   #app-shell {
     display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: auto minmax(0, 1fr) auto !important;
     width: 100% !important;
+    max-width: 100% !important;
     height: 100dvh !important;
     height: 100vh;
     padding-top: env(safe-area-inset-top, 0px);
@@ -29,31 +68,39 @@
     overflow: hidden !important;
   }
 
-  /* ---- TOPBAR & SWIPEABLE TAB BAR ---- */
+  /* ---- COMPACT NATIVE HEADER & PILL TABS ---- */
   #topbar {
+    display: flex !important;
     flex-wrap: wrap !important;
     height: auto !important;
     min-height: 0 !important;
-    padding: 8px 12px 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    padding: 10px 12px 8px !important;
     gap: 8px !important;
-    width: 100%;
-    box-sizing: border-box;
+    background: rgba(3, 10, 20, 0.94) !important;
+    border-bottom: 1px solid rgba(var(--accent-rgb), 0.2) !important;
   }
 
   .brand-block {
     min-width: 0 !important;
-    gap: 8px !important;
-    flex: 1 1 auto;
+    gap: 9px !important;
+    flex: 1 1 0% !important;
+    overflow: hidden;
   }
 
   .brand-emblem {
     width: 28px !important;
     height: 28px !important;
+    flex-shrink: 0;
   }
 
   .brand-title {
     font-size: 15px !important;
     letter-spacing: 0.18em !important;
+    white-space: nowrap;
   }
 
   .brand-subtitle {
@@ -67,21 +114,28 @@
 
   .system-badge {
     font-size: 9.5px !important;
-    padding: 4px 8px !important;
+    padding: 4px 9px !important;
     letter-spacing: 0.06em !important;
+    border-radius: 999px !important;
+    clip-path: none !important;
+    white-space: nowrap;
   }
 
   #main-nav {
     order: 3;
-    width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     flex: 0 0 100% !important;
-    justify-content: flex-start !important; /* Prevents left-most tabs from clipping */
+    display: flex !important;
+    justify-content: flex-start !important;
     overflow-x: auto !important;
-    overflow-y: hidden;
+    overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
     scrollbar-width: none;
     gap: 6px !important;
-    padding: 4px 0 2px !important;
+    padding: 3px 0 2px !important;
   }
 
   #main-nav::-webkit-scrollbar {
@@ -90,33 +144,47 @@
 
   #main-nav .nav-btn {
     flex: 0 0 auto !important;
-    padding: 7px 12px !important;
+    scroll-snap-align: center;
+    padding: 6px 12px !important;
     font-size: 10.5px !important;
-    letter-spacing: 0.06em !important;
+    letter-spacing: 0.05em !important;
+    border-radius: 999px !important;
+    clip-path: none !important;
     white-space: nowrap;
+    background: rgba(var(--accent-rgb), 0.07);
+    border: 1px solid rgba(var(--accent-rgb), 0.18);
   }
 
-  /* ---- SCROLLABLE VIEWPORT ---- */
+  #main-nav .nav-btn.active {
+    background: var(--accent) !important;
+    color: var(--bg-void) !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.45) !important;
+  }
+
+  /* ---- SCROLLABLE MAIN VIEWPORT ---- */
   #viewport {
     position: relative !important;
     width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     min-height: 0 !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch;
-    padding: 10px 12px 18px !important;
-    box-sizing: border-box;
+    padding: 10px 12px 20px !important;
   }
 
   .view-screen {
     position: relative !important;
     inset: auto !important;
     width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
     transform: none !important;
-    box-sizing: border-box;
   }
 
   .view-screen.active {
@@ -125,7 +193,41 @@
     gap: 12px !important;
   }
 
-  /* ---- 1. MAIN CORE: Put Holographic Orb First ---- */
+  /* ---- MODERN MOBILE CARDS ---- */
+  .hud-panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    flex: 0 0 auto !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+    clip-path: none !important;
+    background: rgba(6, 18, 34, 0.88) !important;
+    border: 1px solid rgba(var(--accent-rgb), 0.2) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  .hud-panel::before,
+  .hud-panel::after {
+    display: none !important;
+  }
+
+  .panel-header {
+    padding: 10px 14px !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .panel-body {
+    padding: 12px 14px !important;
+    overflow: visible !important;
+    word-break: break-word;
+    width: 100%;
+  }
+
+  /* ---- 1. MAIN CORE ---- */
   #view-core.active {
     display: flex !important;
     flex-direction: column !important;
@@ -134,46 +236,112 @@
 
   .core-stage {
     order: -1;
-    padding: 6px 0 10px !important;
-    gap: 8px;
+    padding: 2px 0 4px !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .core-hud-banner {
+    width: 100% !important;
+    max-width: 100% !important;
+    justify-content: space-between !important;
+    padding: 0 2px;
+    font-size: 10px !important;
+    letter-spacing: 0.08em !important;
+    gap: 6px !important;
+    flex-wrap: wrap;
+  }
+
+  .core-state-badge {
+    border-radius: 999px !important;
+    clip-path: none !important;
+    padding: 4px 12px !important;
+    font-size: 10px !important;
   }
 
   .core-canvas-wrap {
-    min-height: 220px !important;
-    height: 240px !important;
+    min-height: 180px !important;
+    height: 185px !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
   #jarvis-core-canvas {
-    max-width: 240px !important;
-    max-height: 240px !important;
+    max-width: 185px !important;
+    max-height: 185px !important;
+  }
+
+  .core-live-caption {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 14px !important;
+    clip-path: none !important;
+    padding: 11px 14px !important;
+    background: rgba(6, 20, 38, 0.9) !important;
+    border: 1px solid rgba(var(--accent-rgb), 0.24) !important;
+  }
+
+  .caption-text {
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+  }
+
+  .quick-chips {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 2px 0 4px !important;
+  }
+  .quick-chip {
+    flex: 0 0 auto !important;
+    white-space: nowrap;
+    border-radius: 999px !important;
+    padding: 6px 11px !important;
+    font-size: 10.5px !important;
   }
 
   .rail-col {
     width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     overflow: visible !important;
     min-height: auto !important;
-    gap: 10px !important;
+    gap: 12px !important;
   }
 
   /* ---- 2. AI CHAT ---- */
   #view-chat.active {
     display: flex !important;
     flex-direction: column !important;
-    gap: 10px !important;
+    gap: 12px !important;
   }
 
-  .chat-sidebar {
-    max-height: 180px;
+  .chat-sidebar,
+  .chat-sessions {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 150px !important;
     overflow-y: auto !important;
   }
 
-  .chat-main,
-  .chat-thread {
-    min-height: 300px;
-    overflow: visible !important;
+  .chat-main {
+    width: 100% !important;
+    min-height: 360px !important;
   }
 
-  /* ---- 3. SYSTEM MONITOR (2x2 Gauges + Stacked Charts) ---- */
+  .chat-thread {
+    max-height: 55vh !important;
+    overflow-y: auto !important;
+  }
+
+  /* ---- 3. SYSTEM MONITOR ---- */
   #view-monitor.active {
     display: flex !important;
     flex-direction: column !important;
@@ -184,6 +352,17 @@
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .gauge-card {
+    padding: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .gauge-card canvas {
+    max-width: 100% !important;
   }
 
   .monitor-charts,
@@ -191,6 +370,7 @@
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;
+    width: 100% !important;
   }
 
   /* ---- 4-8. COMMANDS, MEMORY, VISION, INTERNET, SETTINGS ---- */
@@ -202,34 +382,58 @@
   .commands-grid,
   .memory-grid,
   .settings-grid,
-  .stack-grid {
+  .stack-grid,
+  .cmd-grid,
+  .memory-cards {
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;
-  }
-
-  .hud-panel {
     width: 100% !important;
-    min-width: 0 !important;
     max-width: 100% !important;
-    overflow: visible !important;
-    box-sizing: border-box;
   }
 
-  .panel-header {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .panel-body {
-    overflow: visible !important;
-    word-break: break-word;
-  }
-
-  .form-row {
+  .form-row,
+  .memory-form,
+  .cmd-add-row,
+  .search-bar-row,
+  #view-memory [style*="grid-template-columns"],
+  #view-commands [style*="grid-template-columns"] {
+    display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
     gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .hud-input,
+  .hud-select,
+  .hud-textarea {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px;
+    font-size: 14px !important;
+    border-radius: 10px !important;
+  }
+
+  .btn-hud {
+    min-height: 38px;
+    border-radius: 10px !important;
+    clip-path: none !important;
+    white-space: nowrap;
+  }
+
+  .btn-hud.sm {
+    min-height: 32px;
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+  }
+
+  .status-pill,
+  .cmd-badge {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .kv-row {
@@ -237,23 +441,29 @@
     flex-wrap: wrap;
   }
 
-  /* ---- BOTTOM COMMAND DOCK ---- */
+  /* ---- BOTTOM COMMAND DOCK (CRITICAL: width:0 / min-width:0 on input!) ---- */
   #command-dock {
     position: relative !important;
-    height: auto !important;
-    min-height: 56px;
-    padding: 8px 10px !important;
-    gap: 8px !important;
+    display: flex !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
-    width: 100%;
-    box-sizing: border-box;
+    height: auto !important;
+    min-height: 56px;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    padding: 8px 10px !important;
+    gap: 7px !important;
+    background: rgba(3, 10, 20, 0.96) !important;
+    border-top: 1px solid rgba(var(--accent-rgb), 0.22) !important;
   }
 
   #btn-mic {
     width: 38px !important;
     height: 38px !important;
-    flex-shrink: 0;
+    flex: 0 0 38px !important;
+    border-radius: 50% !important;
   }
 
   .dock-status {
@@ -261,33 +471,43 @@
   }
 
   .dock-input-wrap {
-    flex: 1 1 auto !important;
+    flex: 1 1 0% !important;
+    width: 0 !important;
     min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    border-radius: 999px !important;
+    padding: 2px 6px 2px 12px !important;
+    overflow: hidden;
   }
 
   #dock-input {
-    font-size: 14px !important;
-    padding: 8px 6px !important;
+    flex: 1 1 0% !important;
+    width: 0 !important;
     min-width: 0 !important;
-    width: 100% !important;
+    font-size: 14px !important;
+    padding: 7px 4px !important;
   }
 
   .dock-toggle-btn {
     padding: 5px 8px !important;
     font-size: 10px !important;
-    flex-shrink: 0;
+    border-radius: 999px !important;
+    flex: 0 0 auto !important;
   }
 
   #btn-send,
   #btn-stop-speak {
     padding: 9px 12px !important;
-    font-size: 11px !important;
-    flex-shrink: 0;
+    font-size: 10.5px !important;
+    border-radius: 999px !important;
+    clip-path: none !important;
+    flex: 0 0 auto !important;
   }
 
-  /* Modal & Toasts */
   .modal-card {
     width: calc(100vw - 28px) !important;
-    max-width: 420px;
+    max-width: 400px;
+    border-radius: 16px !important;
   }
 }
